@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameCraft — Photo Frame &amp; Arrangement Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23231f1b'/%3E%3Crect x='5' y='5' width='22' height='22' rx='2' fill='none' stroke='%23d8be82' stroke-width='2.5'/%3E%3Crect x='10' y='9' width='12' height='14' fill='%23f7f2e8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <button class="mobile-sidebar-btn" id="mobileSidebarBtn" aria-label="Toggle studio controls">☰</button>
+        <div class="brand-mark" aria-hidden="true">
+          <span></span>
+        </div>
+        <div class="brand-text">
+          <h1>FrameCraft</h1>
+          <p class="brand-sub">Photo Frame Arrangement Studio</p>
+        </div>
+      </div>
+
+      <div class="stepper-nav" id="stepperNav">
+        <button class="stepper-btn active" id="goStep1Btn" type="button">
+          <span class="stepper-num">1</span>
+          <span>Select Photos</span>
+        </button>
+        <span class="stepper-arrow">→</span>
+        <button class="stepper-btn" id="goStep2Btn" type="button">
+          <span class="stepper-num">2</span>
+          <span>Frame &amp; Outputs</span>
+        </button>
+      </div>
+
+      <div class="live-math-pill" id="liveMathPill" title="Total exact arrangements generated for your selected photos">
+        <span class="pill-dot"></span>
+        <span id="mathSummaryText">Ready to select photos</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="wall-picker-inline" id="wallPickerInline" title="Preview on wall color"></div>
+        <div class="theme-control-wrap">
+          <button class="btn btn-ghost" id="themeToggleBtn" type="button" title="Adjust app theme &amp; accent color" aria-haspopup="true" aria-expanded="false">
+            <span class="theme-icon" aria-hidden="true">◐</span>
+            <span class="hide-sm">Theme</span>
+          </button>
+          <div class="theme-popover" id="themePopover" hidden role="dialog" aria-label="Theme settings">
+            <div class="theme-pop-head">
+              <strong>App Theme</strong>
+              <button class="link-btn" id="resetThemeBtn" type="button">Reset</button>
+            </div>
+            <div class="theme-modes-grid" id="themeModesGrid">
+              <button type="button" class="theme-mode-btn active" data-theme="light">
+                <span class="tm-swatch" style="background:linear-gradient(135deg,#ffffff 50%,#f4f1ea 50%)"></span>
+                <span>Light</span>
+              </button>
+              <button type="button" class="theme-mode-btn" data-theme="cream">
+                <span class="tm-swatch" style="background:linear-gradient(135deg,#fffdf8 50%,#f2e8d7 50%)"></span>
+                <span>Cream</span>
+              </button>
+              <button type="button" class="theme-mode-btn" data-theme="sage">
+                <span class="tm-swatch" style="background:linear-gradient(135deg,#f8fbf7 50%,#dce5d8 50%)"></span>
+                <span>Sage</span>
+              </button>
+              <button type="button" class="theme-mode-btn" data-theme="dark">
+                <span class="tm-swatch" style="background:linear-gradient(135deg,#25272b 50%,#141518 50%)"></span>
+                <span>Dark</span>
+              </button>
+              <button type="button" class="theme-mode-btn" data-theme="midnight">
+                <span class="tm-swatch" style="background:linear-gradient(135deg,#1e2733 50%,#10151c 50%)"></span>
+                <span>Midnight</span>
+              </button>
+              <button type="button" class="theme-mode-btn" data-theme="auto">
+                <span class="tm-swatch" style="background:linear-gradient(135deg,#ffffff 50%,#181a1f 50%)"></span>
+                <span>Auto</span>
+              </button>
+            </div>
+            <div class="theme-accent-block">
+              <span class="theme-sub-label">Accent Color</span>
+              <div class="accent-swatches-row" id="accentSwatchesRow">
+                <button type="button" class="accent-swatch-btn active" data-accent="terracotta" title="Terracotta" style="background:#a6532a"></button>
+                <button type="button" class="accent-swatch-btn" data-accent="gold" title="Burnished Gold" style="background:#b8862d"></button>
+                <button type="button" class="accent-swatch-btn" data-accent="sage" title="Forest Sage" style="background:#2d6a4f"></button>
+                <button type="button" class="accent-swatch-btn" data-accent="ocean" title="Ocean Blue" style="background:#2563eb"></button>
+                <button type="button" class="accent-swatch-btn" data-accent="rose" title="Rose Clay" style="background:#b5546a"></button>
+                <button type="button" class="accent-swatch-btn" data-accent="ink" title="Classic Ink" style="background:#231f1b"></button>
+              </div>
+            </div>
+            <label class="toggle-row compact-toggle theme-sync-toggle">
+              <span class="toggle-copy">
+                <strong>Match Wall Backdrop</strong>
+                <small>Auto-switch wall when toggling dark/light</small>
+              </span>
+              <input type="checkbox" id="syncWallThemeToggle" checked />
+              <span class="toggle-pill"></span>
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-ghost" id="openReviewsBtn" title="View frame reviews & approvals">
+          <span class="star-icon">★</span>
+          <span class="hide-sm">Reviews</span>
+          <span class="badge-count" id="reviewCountBadge">0</span>
+        </button>
+        <button class="btn btn-ghost" id="toggleFavoritesBtn" title="View saved favorite arrangements">
+          <span class="heart-icon">♥</span>
+          <span>Saved</span>
+          <span class="badge-count" id="favCountBadge">0</span>
+        </button>
+        <button class="btn btn-ghost" id="surpriseBtn" title="Try a random frame design and shuffle outputs">
+          <span>✦</span>
+          <span class="hide-sm">Surprise Me</span>
+        </button>
+        <button class="btn btn-primary" id="exportSheetBtn" title="Download a comparison contact sheet poster of current options">
+          <span>Export Sheet</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Studio Workspace -->
+    <div class="workspace">
+      <!-- Left Studio Sidebar -->
+      <aside class="sidebar" id="studioSidebar">
+        <div class="sidebar-scroll">
+          <!-- Step 1: Photos -->
+          <section class="studio-section">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <span class="step-num">01</span>
+                <h2>Favorite Photos</h2>
+              </div>
+              <span class="section-meta" id="photoCountMeta">0 selected</span>
+            </div>
+
+            <label class="dropzone" id="photoDropzone" for="photoFileInput" aria-label="Upload photos">
+              <input type="file" id="photoFileInput" class="sr-only-file" accept="image/*,.heic,.heif,.HEIC,.HEIF,.jfif" multiple aria-label="Choose photos from your laptop" />
+              <div class="dropzone-icon">＋</div>
+              <div class="dropzone-copy">
+                <strong>Select or drop your photos</strong>
+                <span>JPG, PNG, WebP, HEIC · Or Ctrl+V</span>
+              </div>
+            </label>
+
+            <div class="photo-tray" id="photoTray"></div>
+
+            <div class="preset-row">
+              <span class="preset-label">Quick demo:</span>
+              <button class="chip-mini" data-demo="4">4</button>
+              <button class="chip-mini" data-demo="7">7</button>
+              <button class="chip-mini" data-demo="10">10</button>
+              <button class="chip-mini" data-demo="12">12</button>
+              <button class="chip-mini" data-demo="15">15</button>
+              <button class="chip-mini chip-danger" id="clearPhotosBtn" title="Remove all photos">Clear</button>
+            </div>
+            <button class="btn btn-secondary btn-sm w-full mt-8" id="openStep1FromSidebarBtn" type="button">Open Full Photo Picker</button>
+            <p class="helper-hint" id="heroHint">Tip: Click ★ on any photo to mark it as your <strong>Hero</strong> focal image.</p>
+          </section>
+
+          <!-- Step 2: Frame Design -->
+          <section class="studio-section">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <span class="step-num">02</span>
+                <h2>Frame Design</h2>
+              </div>
+              <span class="section-meta" id="activeFrameLabel">Natural Oak</span>
+            </div>
+
+            <div class="frame-grid" id="frameStyleGrid"></div>
+
+            <div class="control-block">
+              <label class="control-label">Mat / Mount Board</label>
+              <div class="swatch-row" id="matSwatchRow"></div>
+            </div>
+
+            <div class="sliders-stack">
+              <div class="slider-row">
+                <label for="frameWidthSlider">Frame Thickness</label>
+                <span class="slider-val" id="frameWidthVal">22px</span>
+                <input type="range" id="frameWidthSlider" min="6" max="38" step="1" value="22" />
+              </div>
+              <div class="slider-row">
+                <label for="matPaddingSlider">Mat Margin</label>
+                <span class="slider-val" id="matPaddingVal">18px</span>
+                <input type="range" id="matPaddingSlider" min="0" max="42" step="1" value="18" />
+              </div>
+              <div class="slider-row">
+                <div class="label-inline-row mb-0" style="grid-column:1 / -1;">
+                  <label for="gapSlider">Gap Between Images</label>
+                  <button class="link-btn" id="sidebarGapToggleBtn" type="button">With Gap</button>
+                </div>
+                <div class="segmented segmented-2 mb-4" id="sidebarGapSegmented" style="grid-column:1 / -1;">
+                  <button type="button" data-hasgap="yes" class="active">With Gap</button>
+                  <button type="button" data-hasgap="no">No Gap</button>
+                </div>
+                <label for="gapSlider" class="gap-size-label">Gap Size</label>
+                <span class="slider-val" id="gapVal">10px</span>
+                <input type="range" id="gapSlider" min="2" max="28" step="1" value="10" />
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="label-inline-row">
+                <label class="control-label mb-0">Frame Ratio / Size</label>
+                <button class="link-btn" id="sidebarSwapRatioBtn" type="button" title="Swap Portrait ↔ Landscape">⇄ Flip P/L</button>
+              </div>
+              <div class="ratio-grid" id="sidebarRatioGrid"></div>
+            </div>
+
+            <div class="control-block">
+              <label class="control-label">Window Opening</label>
+              <div class="segmented segmented-5" id="shapeSegmented">
+                <button data-shape="auto" class="active">Auto</button>
+                <button data-shape="rect">Rect</button>
+                <button data-shape="rounded">Soft</button>
+                <button data-shape="arch">Arch</button>
+                <button data-shape="circle">Oval</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <label class="control-label" for="photoFilterSelect">Photo Tone</label>
+              <select id="photoFilterSelect" class="studio-select"></select>
+            </div>
+
+            <div class="control-block">
+              <label class="control-label">Frame Caption (optional)</label>
+              <input type="text" id="captionInput" class="studio-input" placeholder="e.g. Summer on the Coast" maxlength="48" />
+              <input type="text" id="subtitleInput" class="studio-input mt-6" placeholder="e.g. Amalfi • 2026" maxlength="48" />
+            </div>
+          </section>
+
+          <!-- Step 3: Arrangement Options -->
+          <section class="studio-section">
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <span class="step-num">03</span>
+                <h2>All Possible Outputs</h2>
+              </div>
+            </div>
+
+            <div class="mode-stack" id="modeSelector">
+              <button class="mode-card active" data-mode="all-outputs">
+                <strong>All Possible Combinations</strong>
+                <span>Every layout design × every photo order (N!)</span>
+              </button>
+              <button class="mode-card" data-mode="layouts-only">
+                <strong>All Frame Layouts</strong>
+                <span>One best-fit preview per layout structure</span>
+              </button>
+              <button class="mode-card" data-mode="single-layout-orders">
+                <strong>Every Order of One Layout</strong>
+                <span>All N! arrangements inside one chosen frame</span>
+              </button>
+            </div>
+
+            <div class="control-block" id="singleLayoutSelectWrap" hidden>
+              <label class="control-label" for="singleLayoutSelect">Locked Layout Design</label>
+              <select id="singleLayoutSelect" class="studio-select"></select>
+            </div>
+
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <strong>Lock Hero Photo</strong>
+                <small>Keep starred photo in the biggest slot</small>
+              </span>
+              <input type="checkbox" id="lockHeroToggle" />
+              <span class="toggle-pill"></span>
+            </label>
+
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <strong>Smart Orientation Match</strong>
+                <small>Rank least-cropped arrangements first</small>
+              </span>
+              <input type="checkbox" id="smartMatchToggle" checked />
+              <span class="toggle-pill"></span>
+            </label>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Mobile backdrop for drawer -->
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+      <!-- Main Gallery Wall Stage -->
+      <main class="gallery-stage" id="galleryStage">
+        <div class="stage-header">
+          <div class="stage-headline-row">
+            <div>
+              <h2 class="stage-title" id="stageTitle">All Possible Frame Arrangements</h2>
+              <p class="stage-subtitle" id="stageSubtitle">Select your favorite photos to explore every layout and ordering.</p>
+            </div>
+            <div class="stage-view-controls">
+              <select id="aspectFilterSelect" class="studio-select compact" title="Filter by frame orientation ratio"></select>
+              <select id="sortSelect" class="studio-select compact" title="Sort arrangements">
+                <option value="fit">Sort: Best Fit</option>
+                <option value="family">Sort: Layout Family</option>
+                <option value="order">Sort: Photo Order (1→N)</option>
+                <option value="balance">Sort: Balanced Ratios</option>
+                <option value="shuffle">Sort: Shuffled</option>
+              </select>
+              <div class="density-toggle" id="densityToggle" title="Card grid density">
+                <button data-density="large" title="Large gallery view">Lg</button>
+                <button data-density="compact" class="active" title="Compact grid view">Md</button>
+                <button data-density="sheet" title="Dense contact sheet">Sheet</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Filter Chips -->
+          <div class="category-bar" id="categoryBar"></div>
+        </div>
+
+        <!-- Output Gallery Grid -->
+        <div class="outputs-container">
+          <div class="outputs-grid density-compact" id="outputsGrid"></div>
+
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-icon">▣</div>
+            <h3>No photos selected yet</h3>
+            <p>Upload 1 to 12 of your favorite images in the left panel, or load a sample collection to explore every possible frame layout and photo order.</p>
+            <button class="btn btn-primary" id="emptyDemoBtn">Load 4 Sample Photos</button>
+          </div>
+
+          <!-- Pagination / Load All Footer -->
+          <div class="outputs-footer" id="outputsFooter" hidden>
+            <div class="outputs-progress" id="outputsProgressText"></div>
+            <div class="outputs-footer-actions">
+              <button class="btn btn-secondary" id="loadMoreBtn">Load Next 24</button>
+              <button class="btn btn-primary" id="loadAllBtn">Show All Possible</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Full-Size Studio Preview & Precision Editor Modal -->
+  <div class="modal-overlay" id="editorModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalLayoutTitle">
+    <div class="modal-sheet">
+      <div class="modal-preview-pane" id="modalPreviewPane">
+        <div class="modal-preview-topbar">
+          <div class="modal-badge-group">
+            <span class="modal-index-pill" id="modalIndexPill">#01</span>
+            <h3 id="modalLayoutTitle">Layout Name</h3>
+            <span class="modal-meta-pill" id="modalOrderPill">[1, 2, 3, 4]</span>
+            <span class="modal-fit-pill" id="modalFitPill">98% fit</span>
+          </div>
+          <div class="modal-nav-group">
+            <button class="btn btn-ghost btn-sm review-eye-btn" id="modalCleanPreviewBtn" title="Toggle clean final print preview (hides slot numbers)">Clean Preview</button>
+            <button class="btn btn-icon" id="modalPrevBtn" title="Previous arrangement (←)">←</button>
+            <button class="btn btn-icon" id="modalNextBtn" title="Next arrangement (→)">→</button>
+            <button class="btn btn-icon" id="modalFavBtn" title="Save to favorites (F)">♡</button>
+            <button class="btn btn-icon modal-close" id="modalCloseBtn" title="Close (Esc)">✕</button>
+          </div>
+        </div>
+
+        <div class="modal-wall-mount" id="modalWallMount">
+          <!-- Live interactive frame injected here -->
+        </div>
+
+        <div class="modal-preview-hint">
+          <div class="modal-zoom-bar" id="modalZoomBar" role="group" aria-label="Frame preview zoom">
+            <button type="button" class="zoom-bar-btn" id="modalZoomOutBtn" title="Zoom out frame (-)">−</button>
+            <button type="button" class="zoom-bar-readout" id="modalZoomResetBtn" title="Reset frame zoom to Fit (0)">100%</button>
+            <button type="button" class="zoom-bar-btn" id="modalZoomInBtn" title="Zoom in frame (+)">+</button>
+            <button type="button" class="zoom-bar-fit" id="modalZoomFitBtn" title="Fit frame to window">Fit</button>
+          </div>
+          <span>Click any photo to select &amp; crop · Drag to swap · Size guide: <strong id="modalSizeLabel">20 × 20 in</strong></span>
+        </div>
+      </div>
+
+      <aside class="modal-inspector">
+        <div class="inspector-scroll">
+          <div class="inspector-section">
+            <h4>Slot Crop &amp; Swap</h4>
+            <p class="inspector-tip" id="selectedSlotTip">Click a photo inside the frame to adjust its zoom, position, rotation, or swap it with another slot.</p>
+            <div class="slot-controls" id="slotControls" hidden>
+              <div class="slot-quick-header">
+                <strong id="selectedSlotName">Slot 1</strong>
+                <button class="link-btn" id="resetSlotEditBtn">Reset</button>
+              </div>
+              <div class="slider-row">
+                <label for="slotZoomSlider">Photo Zoom</label>
+                <span class="slider-val" id="slotZoomVal">100%</span>
+                <div class="slot-zoom-control-row">
+                  <button type="button" class="zoom-step-btn" id="slotZoomOutBtn" title="Zoom out photo (−15%)" aria-label="Zoom out photo">−</button>
+                  <input type="range" id="slotZoomSlider" min="1" max="4" step="0.02" value="1" />
+                  <button type="button" class="zoom-step-btn" id="slotZoomInBtn" title="Zoom in photo (+15%)" aria-label="Zoom in photo">+</button>
+                </div>
+              </div>
+              <div class="slider-row">
+                <label for="slotPanXSlider">Pan Horizontal</label>
+                <span class="slider-val" id="slotPanXVal">0%</span>
+                <input type="range" id="slotPanXSlider" min="-50" max="50" step="1" value="0" />
+              </div>
+              <div class="slider-row">
+                <label for="slotPanYSlider">Pan Vertical</label>
+                <span class="slider-val" id="slotPanYVal">0%</span>
+                <input type="range" id="slotPanYSlider" min="-50" max="50" step="1" value="0" />
+              </div>
+              <div class="btn-row-tight">
+                <button class="btn btn-secondary btn-sm" id="slotRotateBtn">↻ Rotate 90°</button>
+                <button class="btn btn-secondary btn-sm" id="slotFlipBtn">⇆ Flip</button>
+                <button class="btn btn-secondary btn-sm" id="swapModeBtn">Swap Slot</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector-section">
+            <div class="label-inline-row">
+              <h4 class="mb-0">Gap Between Images</h4>
+              <span class="section-meta" id="modalGapStatusLabel">With Gap</span>
+            </div>
+            <div class="segmented segmented-2 mt-6" id="modalGapSegmented">
+              <button type="button" data-hasgap="yes" class="active">With Gap</button>
+              <button type="button" data-hasgap="no">No Gap (Edge-to-Edge)</button>
+            </div>
+            <div class="gap-presets-row mt-6" id="modalGapPresets">
+              <button type="button" class="chip-mini" data-gapsize="6">Thin (6px)</button>
+              <button type="button" class="chip-mini" data-gapsize="12">Medium (12px)</button>
+              <button type="button" class="chip-mini" data-gapsize="20">Wide (20px)</button>
+            </div>
+            <div class="slider-row mt-6" id="modalGapSliderRow">
+              <label for="modalGapSlider">Gap Width</label>
+              <span class="slider-val" id="modalGapVal">10px</span>
+              <input type="range" id="modalGapSlider" min="2" max="28" step="1" value="10" />
+            </div>
+          </div>
+
+          <div class="inspector-section">
+            <div class="label-inline-row">
+              <h4 class="mb-0">Frame Ratio &amp; Print Size</h4>
+              <button class="link-btn" id="modalSwapRatioBtn" type="button" title="Flip Portrait ↔ Landscape">⇄ Swap P/L</button>
+            </div>
+            <div class="ratio-grid mt-6" id="modalRatioGrid"></div>
+            <div class="custom-ratio-row mt-8">
+              <span class="custom-ratio-label">Custom</span>
+              <input type="number" id="customRatioW" class="studio-input mini-num" min="1" max="50" step="0.5" value="4" aria-label="Custom ratio width" />
+              <span class="ratio-colon">:</span>
+              <input type="number" id="customRatioH" class="studio-input mini-num" min="1" max="50" step="0.5" value="5" aria-label="Custom ratio height" />
+              <button class="btn btn-secondary btn-sm" id="applyCustomRatioBtn" type="button">Apply</button>
+            </div>
+            <p class="inspector-tip mt-6" id="modalRatioHint">Active size: 20 × 20 in</p>
+          </div>
+
+          <div class="inspector-section">
+            <h4>Frame &amp; Mat Quick Switch</h4>
+            <div class="mini-frame-row" id="modalFrameRow"></div>
+            <div class="swatch-row mt-8" id="modalMatRow"></div>
+            <div class="segmented segmented-5 mt-8" id="modalShapeRow">
+              <button data-shape="auto">Auto</button>
+              <button data-shape="rect">Rect</button>
+              <button data-shape="rounded">Soft</button>
+              <button data-shape="arch">Arch</button>
+              <button data-shape="circle">Oval</button>
+            </div>
+          </div>
+
+          <div class="inspector-section">
+            <h4>Explore Permutations</h4>
+            <button class="btn btn-secondary w-full" id="modalSeeAllOrdersBtn">
+              Show All Orders of This Layout
+            </button>
+            <button class="btn btn-ghost w-full mt-6" id="modalShuffleOrderBtn">
+              Shuffle Photos in This Frame
+            </button>
+          </div>
+
+          <div class="inspector-section review-section">
+            <h4>Review &amp; Approval</h4>
+            <div class="review-summary-strip" id="modalReviewSpecs"></div>
+            <div class="star-rater" id="modalStarRater" role="group" aria-label="Rate this frame">
+              <button type="button" data-star="1" aria-label="1 star">★</button>
+              <button type="button" data-star="2" aria-label="2 stars">★</button>
+              <button type="button" data-star="3" aria-label="3 stars">★</button>
+              <button type="button" data-star="4" aria-label="4 stars">★</button>
+              <button type="button" data-star="5" aria-label="5 stars">★</button>
+              <span class="star-label" id="modalStarLabel">5 / 5</span>
+            </div>
+            <div class="status-pills mt-6" id="modalReviewStatusPills">
+              <button type="button" class="status-pill active" data-status="approved">✓ Approve</button>
+              <button type="button" class="status-pill" data-status="shortlist">★ Shortlist</button>
+              <button type="button" class="status-pill" data-status="changes">✎ Changes</button>
+            </div>
+            <input type="text" id="reviewAuthorInput" class="studio-input mt-6" placeholder="Your name (optional, e.g. Mom / Client)" maxlength="32" />
+            <textarea id="reviewCommentInput" class="studio-input review-textarea mt-6" rows="2" placeholder="Add feedback, swap notes, or approval comment…" maxlength="280"></textarea>
+            <button class="btn btn-primary w-full mt-6" id="submitReviewBtn" type="button">Submit Review</button>
+            <div class="inline-reviews-list" id="modalInlineReviews"></div>
+          </div>
+
+          <div class="inspector-section">
+            <h4>Export High-Resolution</h4>
+            <label class="toggle-row compact-toggle">
+              <span class="toggle-copy">
+                <strong>Include Wall Backdrop</strong>
+              </span>
+              <input type="checkbox" id="exportIncludeWallToggle" checked />
+              <span class="toggle-pill"></span>
+            </label>
+            <button class="btn btn-primary w-full mt-8" id="exportPngBtn">Download PNG (2400px)</button>
+            <button class="btn btn-secondary w-full mt-6" id="exportJpgBtn">Download JPG (Shareable)</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Step 1: Guided Full-Screen Photo Picker -->
+  <section class="step1-screen" id="stepOneScreen" aria-label="Step 1: Select your favorite photos">
+    <button class="btn btn-secondary btn-sm step1-theme-fab" id="step1ThemeQuickBtn" type="button" title="Switch Light / Dark theme">◐ Switch Theme</button>
+    <div class="step1-inner">
+      <div class="step1-brand">
+        <div class="brand-mark" aria-hidden="true"><span></span></div>
+        <span>FrameCraft Studio</span>
+        <span class="step1-pill">Step 1 of 2</span>
+      </div>
+
+      <h2 class="step1-title">First, select your favorite photos</h2>
+
+      <div class="step1-style-pills">
+        <span>▣ Family Editorial (7–15)</span>
+        <span>◧ B&amp;W Mosaic + Color Hero (10–15)</span>
+        <span>⊞ Twin Diagonal Square (10–15)</span>
+        <span>◫ Polaroid Memory Wall (10–15)</span>
+      </div>
+
+      <label class="step1-dropzone" id="step1Dropzone" for="step1FileInput">
+        <input type="file" id="step1FileInput" class="sr-only-file" accept="image/*,.heic,.heif,.HEIC,.HEIF,.jfif" multiple aria-label="Select or drop photos from your laptop" />
+        <div class="step1-dz-icon">＋</div>
+        <strong>Drop your photos here or click to browse</strong>
+        <div class="step1-browse-row">
+          <span class="btn btn-primary btn-sm step1-browse-btn">Browse Photos from Laptop</span>
+        </div>
+      </label>
+      <div class="upload-status-bar" id="uploadStatusBar" hidden role="status" aria-live="polite"></div>
+
+      <div class="step1-demo-bar">
+        <span class="step1-demo-label">Or try a ready-made photo set:</span>
+        <button class="step1-demo-chip" data-step1-demo="4">4 Photos · Quartet</button>
+        <button class="step1-demo-chip" data-step1-demo="7">7 Photos · Family Editorial</button>
+        <button class="step1-demo-chip" data-step1-demo="10">10 Photos · Diagonal &amp; Color-Pop</button>
+        <button class="step1-demo-chip" data-step1-demo="12">12 Photos · Gallery Collage</button>
+        <button class="step1-demo-chip" data-step1-demo="15">15 Photos · Polaroid Wall</button>
+      </div>
+
+      <div class="step1-tray-wrap" id="step1TrayWrap" hidden>
+        <div class="step1-tray-header">
+          <strong id="step1CountLabel">0 photos selected</strong>
+          <span>Click ★ to pick your <strong>Hero</strong> photo (shown largest / in full color / center Polaroid)</span>
+          <button class="link-btn" id="step1ClearBtn" type="button">Clear all</button>
+        </div>
+        <div class="step1-tray" id="step1PhotoTray"></div>
+      </div>
+
+      <div class="step1-gap-ask" id="step1GapAsk">
+        <span class="step1-gap-question">Do you want a gap between images in the frame?</span>
+        <div class="step1-gap-options" id="step1GapOptions">
+          <button type="button" class="step1-gap-btn active" data-hasgap="yes">
+            <strong>Yes, with gap</strong>
+            <span>Clean spacing between photos</span>
+          </button>
+          <button type="button" class="step1-gap-btn" data-hasgap="no">
+            <strong>No gap</strong>
+            <span>Edge-to-edge seamless photos</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="step1-cta-row">
+        <button class="btn btn-primary step1-go-btn" id="step1ContinueBtn" type="button" disabled>
+          Choose Frame &amp; See All Outputs →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews Hub Modal -->
+  <div class="modal-overlay" id="reviewsModal" hidden role="dialog" aria-modal="true" aria-labelledby="reviewsModalTitle">
+    <div class="reviews-sheet">
+      <div class="reviews-header">
+        <div>
+          <h3 id="reviewsModalTitle">Frame Reviews &amp; Approvals</h3>
+          <p class="reviews-sub" id="reviewsStatsText">No reviews yet</p>
+        </div>
+        <div class="reviews-header-actions">
+          <button class="btn btn-secondary btn-sm" id="copyReviewsBtn" type="button">Copy Summary</button>
+          <button class="btn btn-secondary btn-sm" id="downloadReviewsBtn" type="button">Download .txt</button>
+          <button class="btn btn-icon" id="closeReviewsBtn" type="button" title="Close reviews">✕</button>
+        </div>
+      </div>
+
+      <div class="reviews-filter-bar" id="reviewsFilterBar">
+        <button class="cat-chip active" data-rfilter="all">All</button>
+        <button class="cat-chip" data-rfilter="approved">✓ Approved</button>
+        <button class="cat-chip" data-rfilter="shortlist">★ Shortlisted</button>
+        <button class="cat-chip" data-rfilter="changes">✎ Needs Changes</button>
+      </div>
+
+      <div class="reviews-list" id="reviewsList"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Ordered Scripts (100% file:// and http:// compatible — no CORS module restriction) -->
+  <script src="js/samples.js?v=4"></script>
+  <script src="js/frames.js?v=4"></script>
+  <script src="js/layouts.js?v=4"></script>
+  <script src="js/combinatorics.js?v=4"></script>
+  <script src="js/renderer.js?v=4"></script>
+  <script src="js/app.js?v=6"></script>
+</body>
+</html>
